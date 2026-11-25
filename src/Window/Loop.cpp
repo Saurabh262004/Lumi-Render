@@ -67,23 +67,23 @@ void Window::loop() {
 		for (auto& [shaderID, camMap] : meshes) {
 			shaders.at(shaderID).use();
 
-			if (checkError("mesh, shader use")) errorsInLoop = true;
+			if (checkError("opaque meshes, shader use")) errorsInLoop = true;
 
 			shaders.at(shaderID).uploadUniforms();
 
-			if (checkError("mesh, shader upload uniforms")) errorsInLoop = true;
+			if (checkError("opaque meshes, shader upload uniforms")) errorsInLoop = true;
 
 			for (auto& [camID, meshEntries] : camMap) {
 				shaders.at(shaderID).uploadMat4("viewProjection", cameras.at(camID).getViewProjection());
 
-				if (checkError("mesh, shader set viewProjection")) errorsInLoop = true;
+				if (checkError("opaque meshes, shader set viewProjection")) errorsInLoop = true;
 
 				for (auto& meshEntry : meshEntries) {
 					if (meshEntry.useCulling) continue;
 					if (!meshEntry.mesh.isTransparent()) meshEntry.mesh.draw(shaders.at(shaderID));
 				}
 
-				if (checkError("mesh, draw")) errorsInLoop = true;
+				if (checkError("opaque meshes, draw")) errorsInLoop = true;
 			}
 		}
 
@@ -98,7 +98,7 @@ void Window::loop() {
 
 					meshEntry.mesh.cullAndDraw(shaders.at("cull"), shaders.at(shaderID), frustumPlanes, viewProj);
 
-					if (checkError("mesh, cullAndDraw opaque")) errorsInLoop = true;
+					if (checkError("opaque culled meshes, cullAndDraw opaque")) errorsInLoop = true;
 				}
 			}
 		}
@@ -107,23 +107,23 @@ void Window::loop() {
 		for (auto& [shaderID, camMap] : models) {
 			shaders.at(shaderID).use();
 
-			if (checkError("model, shader use")) errorsInLoop = true;
+			if (checkError("opaque model meshes, shader use")) errorsInLoop = true;
 
 			shaders.at(shaderID).uploadUniforms();
 
-			if (checkError("model, shader upload uniforms")) errorsInLoop = true;
+			if (checkError("opaque model meshes, shader upload uniforms")) errorsInLoop = true;
 
 			for (auto& [camID, modelEntries] : camMap) {
 				shaders.at(shaderID).uploadMat4("viewProjection", cameras.at(camID).getViewProjection());
 
-				if (checkError("model, shader set viewProjection")) errorsInLoop = true;
+				if (checkError("opaque model meshes, shader set viewProjection")) errorsInLoop = true;
 
 				for (auto& modelEntry : modelEntries) {
 					if (modelEntry.useCulling) continue;
 					modelEntry.model.drawOpaque(shaders.at(shaderID));
 				}
 
-				if (checkError("model, draw")) errorsInLoop = true;
+				if (checkError("opaque model meshes, draw")) errorsInLoop = true;
 			}
 		}
 
@@ -137,9 +137,13 @@ void Window::loop() {
 					if (!modelEntry.useCulling) continue;
 
 					modelEntry.model.cullCompute(shaders.at("cull"), frustumPlanes);
+
+					// the cull pass leaves the visible list in a random order, transparent submeshes need it back to front
+					if (modelEntry.model.hasTransparentMeshes()) modelEntry.model.sortVisibleBackToFront(shaders.at("sort"), viewProj);
+
 					modelEntry.model.drawCulledOpaque(shaders.at(shaderID), viewProj);
 
-					if (checkError("model, cullAndDraw opaque")) errorsInLoop = true;
+					if (checkError("opaque culled models, cullAndDraw opaque")) errorsInLoop = true;
 				}
 			}
 		}
@@ -150,23 +154,23 @@ void Window::loop() {
 		for (auto& [shaderID, camMap] : meshes) {
 			shaders.at(shaderID).use();
 
-			if (checkError("mesh, shader use")) errorsInLoop = true;
+			if (checkError("transparent meshes, shader use")) errorsInLoop = true;
 
 			shaders.at(shaderID).uploadUniforms();
 
-			if (checkError("mesh, shader upload uniforms")) errorsInLoop = true;
+			if (checkError("transparent meshes, shader upload uniforms")) errorsInLoop = true;
 
 			for (auto& [camID, meshEntries] : camMap) {
 				shaders.at(shaderID).uploadMat4("viewProjection", cameras.at(camID).getViewProjection());
 
-				if (checkError("mesh, shader set viewProjection")) errorsInLoop = true;
+				if (checkError("transparent meshes, shader set viewProjection")) errorsInLoop = true;
 
 				for (auto& meshEntry : meshEntries) {
 					if (meshEntry.useCulling) continue;
 					if (meshEntry.mesh.isTransparent()) meshEntry.mesh.draw(shaders.at(shaderID));
 				}
 
-				if (checkError("mesh, draw")) errorsInLoop = true;
+				if (checkError("transparent meshes, draw")) errorsInLoop = true;
 			}
 		}
 
@@ -179,9 +183,9 @@ void Window::loop() {
 				for (auto& meshEntry : meshEntries) {
 					if (!meshEntry.useCulling || !meshEntry.mesh.isTransparent()) continue;
 
-					meshEntry.mesh.cullAndDraw(shaders.at("cull"), shaders.at(shaderID), frustumPlanes, viewProj);
+					meshEntry.mesh.cullAndDraw(shaders.at("cull"), shaders.at(shaderID), frustumPlanes, viewProj, &shaders.at("sort"));
 
-					if (checkError("mesh, cullAndDraw transparent")) errorsInLoop = true;
+					if (checkError("transparent culled meshes, cullAndDraw transparent")) errorsInLoop = true;
 				}
 			}
 		}
@@ -190,23 +194,23 @@ void Window::loop() {
 		for (auto& [shaderID, camMap] : models) {
 			shaders.at(shaderID).use();
 
-			if (checkError("model, shader use")) errorsInLoop = true;
+			if (checkError("transparent model meshes, shader use")) errorsInLoop = true;
 
 			shaders.at(shaderID).uploadUniforms();
 
-			if (checkError("model, shader upload uniforms")) errorsInLoop = true;
+			if (checkError("transparent model meshes, shader upload uniforms")) errorsInLoop = true;
 
 			for (auto& [camID, modelEntries] : camMap) {
 				shaders.at(shaderID).uploadMat4("viewProjection", cameras.at(camID).getViewProjection());
 
-				if (checkError("model, shader set viewProjection")) errorsInLoop = true;
+				if (checkError("transparent model meshes, shader set viewProjection")) errorsInLoop = true;
 
 				for (auto& modelEntry : modelEntries) {
 					if (modelEntry.useCulling) continue;
 					modelEntry.model.drawTransparent(shaders.at(shaderID));
 				}
 
-				if (checkError("model, draw")) errorsInLoop = true;
+				if (checkError("transparent model meshes, draw")) errorsInLoop = true;
 			}
 		}
 
@@ -220,7 +224,7 @@ void Window::loop() {
 
 					modelEntry.model.drawCulledTransparent(shaders.at(shaderID), viewProj);
 
-					if (checkError("model, drawCulledTransparent")) errorsInLoop = true;
+					if (checkError("transparent culled models, drawCulledTransparent")) errorsInLoop = true;
 				}
 			}
 		}

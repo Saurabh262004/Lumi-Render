@@ -11,6 +11,7 @@
 #include <assimp/texture.h>
 
 #include <lumi_render/internal/GLCommands.hpp>
+#include <lumi_render/internal/TransparencySort.hpp>
 #include <lumi_render/Geometry/Vec.hpp>
 #include <lumi_render/Geometry/Model.hpp>
 #include <lumi_render/Geometry/Vertex.hpp>
@@ -222,7 +223,8 @@ void Model::ensureCullingBuffers() {
 
 	if (visibleIndexBuffer == 0) glGenBuffers(1, &visibleIndexBuffer);
 	glBindBuffer(GL_SHADER_STORAGE_BUFFER, visibleIndexBuffer);
-	glBufferData(GL_SHADER_STORAGE_BUFFER, instanceBuffer.size() * sizeof(GLuint), nullptr, GL_DYNAMIC_DRAW);
+	// padded to a power of two so the transparency sort can run over the whole buffer
+	glBufferData(GL_SHADER_STORAGE_BUFFER, lumi_render::internal::nextPow2(static_cast<GLuint>(instanceBuffer.size())) * sizeof(GLuint), nullptr, GL_DYNAMIC_DRAW);
 	glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
 	lumi_render::internal::IndirectCmd cmd{0, 0, 0, 0, 0}; // only instanceCount is ever used out of this one
@@ -276,6 +278,13 @@ void Model::cullCompute(const Shader& cullShader, const std::array<Vec4,6>& frus
 
 	glDispatchCompute((static_cast<GLuint>(instanceBuffer.size()) + 63) / 64, 1, 1);
 	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT | GL_COMMAND_BARRIER_BIT);
+}
+
+void Model::sortVisibleBackToFront(const Shader& sortShader, const Mat4& viewProj) {
+	lumi_render::internal::sortVisibleBackToFront(
+		sortShader, instanceSSBO, visibleIndexBuffer, drawCommandBuffer,
+		lumi_render::internal::nextPow2(static_cast<GLuint>(instanceBuffer.size())), viewProj
+	);
 }
 
 void Model::drawCulledOpaque(const Shader& drawShader, const Mat4& viewProj) const {

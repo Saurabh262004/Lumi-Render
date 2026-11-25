@@ -69,6 +69,13 @@ public:
 	void cullAndDraw(const Shader& cullShader, const Shader& drawShader, const std::array<Vec4,6>& frustumPlanes, const Mat4& viewProj);
 
 	void cullCompute(const Shader& cullShader, const std::array<Vec4,6>& frustumPlanes);
+
+	bool hasTransparentMeshes() const {
+		for (const auto& mesh : meshes) if (mesh.isTransparent()) return true;
+		return false;
+	}
+
+	void sortVisibleBackToFront(const Shader& sortShader, const Mat4& viewProj);
 	void drawCulledOpaque(const Shader& drawShader, const Mat4& viewProj) const;
 	void drawCulledTransparent(const Shader& drawShader, const Mat4& viewProj) const;
 

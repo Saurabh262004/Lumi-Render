@@ -75,7 +75,8 @@ public:
 
 	void draw(const Shader& shader) const;
 	void drawIndirect(const Shader& drawShader, const Mat4& viewProj) const;
-	void cullAndDraw(const Shader& cullShader, const Shader& drawShader, const std::array<Vec4,6>& frustumPlanes, const Mat4& viewProj);
+
+	void cullAndDraw(const Shader& cullShader, const Shader& drawShader, const std::array<Vec4,6>& frustumPlanes, const Mat4& viewProj, const Shader* sortShader = nullptr);
 
 	void bindInstanceStorageBuffer(GLuint bindingIndex) const {
 		glBindBufferBase(GL_SHADER_STORAGE_BUFFER, bindingIndex, instanceVBO);
