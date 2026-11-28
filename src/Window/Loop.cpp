@@ -1,6 +1,3 @@
-#include <math.h>
-#include <iostream>
-
 #include <lumi_render/Shader.hpp>
 #include <lumi_render/Window.hpp>
 

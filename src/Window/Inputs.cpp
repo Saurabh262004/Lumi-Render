@@ -1,9 +1,6 @@
-#include <iostream>
-
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#include <lumi_render/Util.hpp>
 #include <lumi_render/Window.hpp>
 
 void Window::setInternalCallbacks() {
@@ -193,8 +190,8 @@ void Window::windowMaximizeCallback(int maximized) {
 }
 
 void Window::framebufferSizeCallback(int width, int height) {
-	this->width = width;
-	this->height = height;
+	this->config.width = width;
+	this->config.height = height;
 
 	glViewport(0, 0, width, height);
 

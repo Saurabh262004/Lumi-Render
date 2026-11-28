@@ -39,7 +39,7 @@ using LumiScrollfun             = void(*)(Window* window, double dX, double dY);
 using LumiDropfun               = void(*)(Window* window, int pathCount, const char** paths);           // Files dropped onto window
 
 // custom window loop callback
-using LumiLoop               = void(*)(Window* window);                                                 // runs in the main loop
+using LumiLoop                  = void(*)(Window* window);                                              // runs in the main loop
 
 struct MeshEntry {
 	std::string id;
@@ -67,9 +67,21 @@ struct ModelEntry {
 	ModelEntry& operator=(ModelEntry&&) noexcept = default;
 };
 
+struct WindowConfig {
+	std::string title{"Lumi"};
+	int  width{854};
+	int  height{480};
+	bool fullscreen{false};
+	bool decorated{true};
+	bool vSync{true};
+	bool resizable{true};
+	bool disableWaylandDecorations{false};
+	Vec4 clearColor{0.0f, 0.0f, 0.0f, 1.0f};
+};
+
 class Window {
 public:
-	Window(int width = 854, int height = 480, bool fullscreen = false);
+	Window(WindowConfig config);
 	~Window();
 
 	GLFWwindow *getWindow() const { return window; }
@@ -77,18 +89,18 @@ public:
 	void setUserPointer(void* ptr) { userPointer = ptr; }
 	void* getUserPointer() const { return userPointer; }
 
-	bool getVSync() const { return vSync; }
+	bool getVSync() const { return config.vSync; }
 
 	void setVSync(bool value) {
-		vSync = value;
+		config.vSync = value;
 		glfwSwapInterval(value);
 	}
 
-	int getWidth() const { return width; }
-	int getHeight() const { return height; }
+	int getWidth() const { return config.width; }
+	int getHeight() const { return config.height; }
 	float getFPS() const { return fps; }
 	int getAverageFPS(uint32_t milliseconds) const;
-	bool getFullscreen() const { return fullscreen; }
+	bool getFullscreen() const { return config.fullscreen; }
 
 	bool getClearColorBufferActive() const { return clearColorBuffer; }
 	void setClearColorBufferActive(bool value) { clearColorBuffer = value; }
@@ -96,8 +108,8 @@ public:
 	bool getClearDepthBufferActive() const { return clearDepthBuffer; }
 	void setClearDepthBufferActive(bool value) { clearDepthBuffer = value; }
 
-	Vec4 getClearColor() const { return clearColor; }
-	void setClearColor(Vec4 vec) { clearColor = vec; }
+	Vec4 getClearColor() const { return config.clearColor; }
+	void setClearColor(Vec4 vec) { config.clearColor = vec; }
 
 	void clearColorBufer() const;
 
@@ -150,6 +162,10 @@ public:
 	void setLumiPreLoop(LumiLoop callback);
 	void setLumiPostLoop(LumiLoop callback);
 
+	// window customizations
+	bool isPlatformWayland();
+	bool setDecorated(bool value);
+
 	void close();
 
 	void loop();
@@ -157,24 +173,20 @@ public:
 private:
 	GLFWwindow *window;
 
+	WindowConfig config{};
+
 	void* userPointer{nullptr};
-
 	static int windowCount;
-
-	int width{};
-	int height{};
-	bool fullscreen{};
-	bool vSync{true};
+	int platform{};
 
 	int fps{};
 	std::deque<double> frameTimes;
 	float maxFrameTimeHistory =  2.0f;
 
-	bool active = false;
+	bool active{false};
 
-	bool clearColorBuffer = true;
-	bool clearDepthBuffer = true;
-	Vec4 clearColor = {0.0f, 0.0f, 0.0f, 1.0f};
+	bool clearColorBuffer{true};
+	bool clearDepthBuffer{true};
 
 	std::unordered_map<std::string, Camera> cameras;
 	std::unordered_map<std::string, Shader> shaders;

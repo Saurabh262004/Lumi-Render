@@ -1,5 +1,6 @@
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -10,7 +11,11 @@
 
 int Window::windowCount = 0;
 
-Window::Window(int width, int height, bool fullscreen) : width{width}, height{height}, fullscreen{fullscreen} {
+Window::Window(WindowConfig config) : config{config} {
+	if (config.disableWaylandDecorations) {
+		glfwInitHint(GLFW_WAYLAND_LIBDECOR, GLFW_WAYLAND_DISABLE_LIBDECOR);
+	}
+
 	if (windowCount == 0 && !glfwInit()) {
 		throw std::runtime_error("Failed to initialize GLFW");
 	}
@@ -21,18 +26,22 @@ Window::Window(int width, int height, bool fullscreen) : width{width}, height{he
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-	if (fullscreen) {
+	if (config.disableWaylandDecorations) {
+		glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
+	}
+
+	if (config.fullscreen) {
 		window = glfwCreateWindow(
-			width,
-			height,
+			config.width,
+			config.height,
 			"OpenGL",
 			glfwGetPrimaryMonitor(),
 			nullptr
 		);
 	} else {
 		window = glfwCreateWindow(
-			width,
-			height,
+			config.width,
+			config.height,
 			"OpenGL",
 			nullptr,
 			nullptr
@@ -44,7 +53,7 @@ Window::Window(int width, int height, bool fullscreen) : width{width}, height{he
 		if (windowCount == 0) glfwTerminate();
 		throw std::runtime_error("Failed to create GLFW window");
 	} else {
-		if (!initOpenGL(width, height)) {
+		if (!initOpenGL(config.width, config.height)) {
 			glfwDestroyWindow(window);
 			--windowCount;
 			if (windowCount == 0) glfwTerminate();
@@ -56,6 +65,8 @@ Window::Window(int width, int height, bool fullscreen) : width{width}, height{he
 			setInternalCallbacks();
 		}
 	}
+
+	setVSync(config.vSync);
 }
 
 bool Window::initOpenGL(int width, int height) {
@@ -66,9 +77,18 @@ bool Window::initOpenGL(int width, int height) {
 		return false;
 	}
 
+	int major, minor, revision;
+	glfwGetVersion(&major, &minor, &revision);
+	std::cout << "GLFW VERSION: " << major << "." << minor << "." << revision << '\n';
+
+	platform = glfwGetPlatform();
+	std::string platformStr = platform == GLFW_PLATFORM_WAYLAND ? "Wayland" : platform == GLFW_PLATFORM_X11 ? "X11" : "Other";
+	std::cout << "GLFW platform: " << platformStr << '\n';
+
 	std::cout << "GL VERSION: " << glGetString(GL_VERSION) << std::endl;
 	std::cout << "GL VENDOR: " << glGetString(GL_VENDOR) << std::endl;
 	std::cout << "GL RENDERER: " << glGetString(GL_RENDERER) << std::endl;
+
 	std::cout << "GLSL VERSION: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << std::endl;
 
 	glEnable(GL_DEPTH_TEST);

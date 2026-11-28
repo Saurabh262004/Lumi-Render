@@ -19,10 +19,10 @@ bool Window::checkError(const char* where) {
 
 void Window::clearColorBufer() const {
 	glClearColor(
-		clearColor.x,
-		clearColor.y,
-		clearColor.z,
-		clearColor.w
+		config.clearColor.x,
+		config.clearColor.y,
+		config.clearColor.z,
+		config.clearColor.w
 	);
 }
 
