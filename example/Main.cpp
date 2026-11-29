@@ -92,7 +92,7 @@ Mesh makeTestQuad() {
 }
 
 int main() {
-	Window window({ .width=1280, .height=720 });
+	Window window({ .width=1000, .height=1000 });
 
 	CustomData customData;
 	window.setUserPointer(&customData);
