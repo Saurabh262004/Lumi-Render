@@ -11,7 +11,11 @@ Camera* Window::getCamera(const std::string id) { return &cameras.at(id); }
 void Window::addCamera(std::string id) {
 	Camera cam = Camera();
 	cam.setViewportResolution((float)config.width, (float)config.height);
-	cameras.insert_or_assign(std::move(id), std::move(cam));
+
+	cameras.try_emplace(
+		std::move(id),
+		std::move(cam)
+	);
 }
 
 CameraController* Window::getCameraController(const std::string& camID) {
