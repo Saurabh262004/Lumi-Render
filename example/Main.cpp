@@ -103,12 +103,10 @@ int main() {
 	window.addCamera("2DCam");
 
 	Camera* cam3D = window.getCamera("3DCam");
-	cam3D->setViewportResolution((float)1280, (float)720);
 	cam3D->setPosition({0.0f, 2.0f, 4.0f});
 
 	Camera* cam2D = window.getCamera("2DCam");
 	cam2D->setUsePerspective(false);
-	cam2D->setViewportResolution((float)1280, (float)720);
 	cam2D->setPosition({0.0f, 0.0f, 1.0f});
 
 	window.addShaderFromFiles("shader1", "assets/shaders/shader.vert", "assets/shaders/shader.frag");
