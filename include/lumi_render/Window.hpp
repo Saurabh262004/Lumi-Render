@@ -96,11 +96,18 @@ public:
 		glfwSwapInterval(value);
 	}
 
+	void setResiable(bool value) {
+		config.resizable = value;
+		glfwSetWindowAttrib(window, GLFW_RESIZABLE, value);
+	}
+
+	WindowConfig* getConfig() { return &config; }
 	int getWidth() const { return config.width; }
 	int getHeight() const { return config.height; }
+	bool getFullscreen() const { return config.fullscreen; }
+
 	float getFPS() const { return fps; }
 	int getAverageFPS(uint32_t milliseconds) const;
-	bool getFullscreen() const { return config.fullscreen; }
 
 	bool getClearColorBufferActive() const { return clearColorBuffer; }
 	void setClearColorBufferActive(bool value) { clearColorBuffer = value; }
