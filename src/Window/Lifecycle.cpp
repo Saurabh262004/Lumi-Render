@@ -35,7 +35,7 @@ Window::Window(WindowConfig config) : config{config} {
 		window = glfwCreateWindow(
 			config.width,
 			config.height,
-			"OpenGL",
+			config.title.c_str(),
 			glfwGetPrimaryMonitor(),
 			nullptr
 		);
@@ -43,7 +43,7 @@ Window::Window(WindowConfig config) : config{config} {
 		window = glfwCreateWindow(
 			config.width,
 			config.height,
-			"OpenGL",
+			config.title.c_str(),
 			nullptr,
 			nullptr
 		);

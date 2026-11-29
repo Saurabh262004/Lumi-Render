@@ -178,7 +178,7 @@ void Mesh::cullAndDraw(const Shader& cullShader, const Shader& drawShader, const
 	glUniform1ui(glGetUniformLocation(cullShader.getProgram(), "totalInstances"), static_cast<GLuint>(instanceBuffer.size()));
 
 	glDispatchCompute((static_cast<GLuint>(instanceBuffer.size()) + 63) / 64, 1, 1);
-	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_COMMAND_BARRIER_BIT);
+	glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT | GL_COMMAND_BARRIER_BIT);
 
 	if (transparent && sortShader) {
 		lumi_render::internal::sortVisibleBackToFront(
